@@ -50,18 +50,20 @@ question, allow the tool in `~/.claude/settings.json`:
 
 ### opencode
 
-Clone this repository, install the plugin's one dependency, and link the plugin
-folder into opencode's plugin folder:
+Install it from Git with opencode's own command:
 
 ```shell
-cd harnesses/opencode && bun install
-ln -s "$PWD" ~/.config/opencode/plugins/claude-bridge
+opencode plugin add 'github:lifebugz/claude-opencode-bridge#main::path:harnesses/opencode'
 ```
 
-The shared opencode server loads it into each folder it opens after that. A
-folder it has open already gets it after `opencode reload`. Note that a reload
-cancels any question or permission prompt that an opencode session is waiting
-on, so answer those first.
+opencode fetches the `harnesses/opencode` folder and its one dependency, and
+adds the plugin to `~/.config/opencode/opencode.jsonc`. The server reloads its
+config on its own, so the plugin is active at once, with no restart. At startup
+the server checks the plugin for updates, so a new commit on `main` reaches you
+without another install.
+
+The reload cancels any question or permission prompt that an opencode session
+is waiting on, so answer those before you install.
 
 ## Use
 
@@ -125,8 +127,9 @@ harnesses/opencode/      the opencode plugin
 tooling/                 TypeScript and ESLint configs, Claude Code mod API types, scripts
 ```
 
-A Claude Code mod can import only files inside its own folder, and opencode
-loads a linked plugin without following the link. So `bun run protocol:sync`
+A Claude Code mod can import only files inside its own folder, and both
+installs take only their harness folder: the marketplace's `git-subdir` source
+and opencode's `::path:` selector. So `bun run protocol:sync`
 copies `packages/protocol/protocol.ts` into both harnesses, and
 `bun run protocol:check` fails when a copy differs from it. Edit the source,
 never a copy.
