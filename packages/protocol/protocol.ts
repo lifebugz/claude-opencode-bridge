@@ -141,3 +141,12 @@ export function parseInboxMessage(text: string): InboxMessage {
     createdAt: field(record, 'createdAt', isCount, 'a time'),
   }
 }
+
+const FIELD_MAX = 200
+
+const LINE_BREAKING = /[\p{Cc}\u2028\u2029"]/gu
+
+export function oneLine(text: string): string {
+  const flat = text.replace(LINE_BREAKING, ' ').replace(/\s+/g, ' ').trim()
+  return flat.length > FIELD_MAX ? `${flat.slice(0, FIELD_MAX - 1)}…` : flat
+}

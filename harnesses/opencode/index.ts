@@ -12,6 +12,7 @@ import {
   isPidName,
   OPENCODE_LIST_TOOL,
   OPENCODE_SEND_TOOL,
+  oneLine,
   parseSessionRecord,
   PROTOCOL_VERSION,
   SESSION_FILE,
@@ -57,7 +58,7 @@ async function liveSessions(home: string): Promise<{
     } catch (error) {
       if (!isMissing(error)) {
         problems.push(
-          `${path}: ${error instanceof Error ? error.message : String(error)}`,
+          `${path}: ${oneLine(error instanceof Error ? error.message : String(error))}`,
         )
       }
       continue
@@ -71,8 +72,9 @@ async function liveSessions(home: string): Promise<{
 }
 
 function describe(record: ClaudeSessionRecord): string {
-  const name = record.name === null ? '' : ` "${record.name}"`
-  return `pid ${String(record.pid)}, session ${record.sessionId}${name} in ${record.cwd}`
+  const name = record.name === null ? '' : oneLine(record.name)
+  const quoted = name === '' ? '' : ` "${name}"`
+  return `pid ${String(record.pid)}, session ${oneLine(record.sessionId)}${quoted} in ${oneLine(record.cwd)}`
 }
 
 function listing(

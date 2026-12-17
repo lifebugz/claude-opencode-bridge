@@ -3,22 +3,13 @@ import type {
   InboxMessage,
   OpencodeSender,
 } from './protocol'
-import { OPENCODE_SEND_TOOL } from './protocol'
+import { isOpencodeSessionId, OPENCODE_SEND_TOOL, oneLine } from './protocol'
 
 export const GUARD_LIMIT = 30
 export const GUARD_WINDOW_MS = 60 * 60 * 1000
 
 export function recentSends(times: readonly number[], now: number): number[] {
   return times.filter(time => now - time < GUARD_WINDOW_MS)
-}
-
-const FIELD_MAX = 200
-
-const LINE_BREAKING = /[\p{Cc}\u2028\u2029"]/gu
-
-export function oneLine(text: string): string {
-  const flat = text.replace(LINE_BREAKING, ' ').replace(/\s+/g, ' ').trim()
-  return flat.length > FIELD_MAX ? `${flat.slice(0, FIELD_MAX - 1)}…` : flat
 }
 
 function quoted(name: string | null): string {
@@ -135,6 +126,7 @@ function toSession(
   const { id, title, location, time } = value
   if (
     typeof id !== 'string' ||
+    !isOpencodeSessionId(id) ||
     typeof title !== 'string' ||
     !isRecord(location) ||
     typeof location['directory'] !== 'string' ||
@@ -142,7 +134,7 @@ function toSession(
     typeof time['updated'] !== 'number'
   ) {
     throw new Error(
-      `opencode api session.list: session ${JSON.stringify(id)} lacks id, title, location.directory or time.updated`,
+      `opencode api session.list: session ${JSON.stringify(id)} lacks a ses_ id, title, location.directory or time.updated`,
     )
   }
   return {
@@ -186,7 +178,7 @@ export function formatOpencodeSessions(
   }
   const rows = sessions.map(
     session =>
-      `- ${session.id} [${session.status ?? 'idle'}] "${session.title}" in ${session.directory}, updated ${age(now - session.updated)}`,
+      `- ${session.id} [${oneLine(session.status ?? 'idle')}] "${oneLine(session.title)}" in ${oneLine(session.directory)}, updated ${age(now - session.updated)}`,
   )
   return [
     'opencode sessions, newest first (top-level sessions only). Pass the id as session_id to send_to_opencode:',
