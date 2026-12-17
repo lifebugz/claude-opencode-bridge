@@ -1,0 +1,13 @@
+{
+  "extends": "../../tooling/tsconfig/strict.json",
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["bun"],
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["index.ts", "protocol.ts"]
+}

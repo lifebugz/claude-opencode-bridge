@@ -1,0 +1,9 @@
+{
+  "name": "agent-bridge",
+  "version": "0.1.0",
+  "description": "Lets this Claude Code session message any opencode session on the same machine, and lets opencode sessions message it back.",
+  "author": {
+    "name": "lifebugz"
+  },
+  "license": "MIT"
+}

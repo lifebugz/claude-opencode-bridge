@@ -1,0 +1,29 @@
+{
+  "name": "claude-opencode-bridge-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types:sync": "sh tooling/scripts/sync-types.sh",
+    "types:check": "sh tooling/scripts/check-types-version.sh",
+    "protocol:sync": "bun tooling/scripts/sync-protocol.ts",
+    "protocol:check": "bun tooling/scripts/sync-protocol.ts --check",
+    "typecheck": "node_modules/typescript-latest/bin/tsc -p tsconfig.json && node_modules/typescript-latest/bin/tsc -p harnesses/claude-code/tsconfig.json && node_modules/typescript-latest/bin/tsc -p harnesses/opencode/tsconfig.json",
+    "lint": "sh tooling/scripts/lint.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "claude plugin test harnesses/claude-code",
+    "validate": "claude plugin validate harnesses/claude-code",
+    "check": "bun run types:check && bun run protocol:check && bun run typecheck && bun run lint && bun run format:check && bun run test && bun run validate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "typescript-latest": "npm:typescript@^7.0.2"
+  }
+}
